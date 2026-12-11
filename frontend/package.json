@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "release": "node scripts/release.mjs",
-    "diagnose": "node scripts/diagnose.mjs"
+    "diagnose": "node scripts/diagnose.mjs",
+    "scenario:fixtures": "node scripts/build-scenario-fixtures.mjs",
+    "test:cli": "node --test scripts/diagnose.test.mjs"
   },
   "dependencies": {
     "vue": "^3.4.21",

@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-12-11T18:58:31.218Z",
+  "reports": {
+    "RPT_BR_01": {
+      "id": "RPT-BR-01",
+      "line": 1,
+      "column": 142,
+      "note": "列号仍有效的首报（坐标取旧班故障判断列）"
+    },
+    "RPT_BR_02": {
+      "id": "RPT-BR-02",
+      "line": 1,
+      "column": 734,
+      "note": "越界首报（相对旧班真实行尾越界；新班仍有效）"
+    }
+  },
+  "releases": [
+    {
+      "release": "BRIEF-OLD-0910",
+      "shift": "旧班",
+      "faultSourceSuffix": "brief-render.js",
+      "faultOriginalLine": 13,
+      "ownerGroupId": "GRP-OLD",
+      "ownerGroupName": "旧班 · 简报渲染一组",
+      "asset": "assets/desk-brief.js",
+      "lineCount": 1,
+      "lineLength": 710,
+      "scriptSha256": "7f141ece068de5f81bd5031981db97c7681d0ad38cd8c6a1cbaf8b14c64414fe",
+      "mapSha256": "13c54d9fbd4db5ee3b61cd4d74a4b23848060baa1db20bca73d6708ff124854e",
+      "faultColumn": 142,
+      "faultProbe": {
+        "generatedLine": 0,
+        "generatedColumn": 141,
+        "originalSource": "../../../../scripts/scenario-src/old/brief-render.js",
+        "originalLine": 12,
+        "originalColumn": 8,
+        "name": "target"
+      }
+    },
+    {
+      "release": "BRIEF-NEW-0911",
+      "shift": "新班",
+      "faultSourceSuffix": "desk-brief.js",
+      "faultOriginalLine": 26,
+      "ownerGroupId": "GRP-NEW",
+      "ownerGroupName": "新班 · 现场接线二组",
+      "asset": "assets/desk-brief.js",
+      "lineCount": 1,
+      "lineLength": 1170,
+      "scriptSha256": "a2a108aab4701ae56dc2af0ef304dde50cce4b4ce7b3c978df6b3fd9089151ad",
+      "mapSha256": "dc1bd0fe40f547ab9bc0e2e9ffa299d0cde224a498364f7c44cc633a1561dfbe",
+      "faultColumn": 893,
+      "faultProbe": {
+        "generatedLine": 0,
+        "generatedColumn": 892,
+        "originalSource": "../../../../scripts/scenario-src/new/desk-brief.js",
+        "originalLine": 25,
+        "originalColumn": 2
+      }
+    }
+  ],
+  "matrix": {
+    "C1": 142,
+    "C2": 734,
+    "checks": {
+      "BRIEF-OLD-0910": {
+        "C1": {
+          "ok": true,
+          "result": {
+            "release": "BRIEF-OLD-0910",
+            "asset": "assets/desk-brief.js",
+            "source": "../../../../scripts/scenario-src/old/brief-render.js",
+            "line": 13,
+            "column": 9
+          }
+        },
+        "C2": {
+          "ok": false,
+          "error": "第 1 行第 734 列超出真实脚本行尾（该行列号止于 710），越界首报不提供精确源码结论。"
+        },
+        "faultAtOwnColumn": {
+          "ok": true,
+          "result": {
+            "release": "BRIEF-OLD-0910",
+            "asset": "assets/desk-brief.js",
+            "source": "../../../../scripts/scenario-src/old/brief-render.js",
+            "line": 13,
+            "column": 9
+          }
+        }
+      },
+      "BRIEF-NEW-0911": {
+        "C1": {
+          "ok": true,
+          "result": {
+            "release": "BRIEF-NEW-0911",
+            "asset": "assets/desk-brief.js",
+            "source": "../../../../scripts/scenario-src/new/brief-render-fixed.js",
+            "line": 9,
+            "column": 40
+          }
+        },
+        "C2": {
+          "ok": true,
+          "result": {
+            "release": "BRIEF-NEW-0911",
+            "asset": "assets/desk-brief.js",
+            "source": "../../../../scripts/scenario-src/new/desk-brief.js",
+            "line": 19,
+            "column": 19
+          }
+        },
+        "faultAtOwnColumn": {
+          "ok": true,
+          "result": {
+            "release": "BRIEF-NEW-0911",
+            "asset": "assets/desk-brief.js",
+            "source": "../../../../scripts/scenario-src/new/desk-brief.js",
+            "line": 26,
+            "column": 3
+          }
+        }
+      }
+    }
+  }
+}

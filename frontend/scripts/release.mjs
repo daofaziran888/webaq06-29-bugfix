@@ -38,19 +38,32 @@ try {
   const inventory = []
   for (const name of await listFiles(dist)) {
     if (isAbsolute(name) || name.split(/[\\/]/).includes('..')) throw new Error('构建输出路径越界。')
-    const internal = name.endsWith('.map')
+    // 诊断映射只进 diagnostics/；生产简报诊断维修台是内部页面（briefing.html 及其入口产物），
+    // 同样保留在 diagnostics/ 内部区，不进入部署上传的 public/。
+    const isMap = name.endsWith('.map')
+    const isBriefingConsole =
+      name === 'briefing.html' ||
+      /^assets\/briefing-[^/]*\.(js|css)$/.test(name) ||
+      /^assets\/BriefingConsole-[^/]*\.(js|css)$/.test(name)
+    const audience = isMap ? 'diagnostics' : isBriefingConsole ? 'internal' : 'public'
     const content = await readFile(join(dist, name))
-    if (!internal && /\.(html|m?js|css)$/.test(name) && /sourceMappingURL\s*=/u.test(content.toString('utf8'))) {
+    if (audience === 'public' && /\.(html|m?js|css)$/.test(name) && /sourceMappingURL\s*=/u.test(content.toString('utf8'))) {
       throw new Error(`公开文件含映射引用 ${name}`)
     }
-    await cp(join(dist, name), join(internal ? privateDir : publicDir, name))
-    inventory.push({ name, bytes: content.length, sha256: sha(content), audience: internal ? 'diagnostics' : 'public' })
+    await cp(join(dist, name), join(audience === 'public' ? publicDir : privateDir, name))
+    inventory.push({ name, bytes: content.length, sha256: sha(content), audience })
   }
   if (!inventory.some(item => item.audience === 'diagnostics')) throw new Error('本次构建没有生成诊断映射。')
   await writeFile(join(privateDir, 'inventory.json'), JSON.stringify({ release: label, files: inventory }, null, 2) + '\n')
   await rm(dist, { recursive: true })
-  await rename(stage, join(releases, label))
-  console.log(`完成 ${label}，公开文件 ${inventory.filter(item => item.audience === 'public').length} 个，诊断映射 ${inventory.filter(item => item.audience === 'diagnostics').length} 个。`)
+  const target = join(releases, label)
+  // 同一发布编号允许重复出件：先清掉旧目录再原子改名，避免 rename 覆盖非空目录失败。
+  await rm(target, { recursive: true, force: true })
+  await rename(stage, target)
+  const publicCount = inventory.filter(item => item.audience === 'public').length
+  const mapCount = inventory.filter(item => item.audience === 'diagnostics').length
+  const internalCount = inventory.filter(item => item.audience === 'internal').length
+  console.log(`完成 ${label}，公开文件 ${publicCount} 个，诊断映射 ${mapCount} 个，内部处置台文件 ${internalCount} 个（保留 diagnostics/）。`)
 } finally {
   await rm(stage, { recursive: true, force: true })
 }

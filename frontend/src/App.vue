@@ -6,6 +6,12 @@
         <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" class="nav-item">
           {{ item.label }}
         </RouterLink>
+        <a class="nav-item nav-item-external" href="/briefing.html" data-testid="nav-briefing-console">
+          生产简报处置台（内部）
+        </a>
+        <a class="nav-item nav-item-external" href="/desk.html">
+          现场简报页面
+        </a>
       </nav>
     </aside>
     <main class="app-main">

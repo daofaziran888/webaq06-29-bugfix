@@ -14,8 +14,13 @@
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
 │   ├── src/domain/           每个模块独立数据计算与状态逻辑
+│   ├── src/briefing/         生产简报诊断与维修交接领域状态机/持久化
+│   ├── src/briefing-console/ 内部处置台页面（briefing.html 入口，亦挂 /briefing 路由）
 │   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
+│   ├── scripts/              release.mjs 出件、diagnose.mjs 行列诊断、场景夹具生成与 CLI 测试
+│   ├── desk.html / desk.js / bulletin.js  公开「现场简报编辑台」页面
+│   ├── briefing.html         内部「生产简报诊断与维修交接台」页面
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
 ├── .gitignore
 └── docker-compose.yml
@@ -78,3 +83,16 @@ npm run build
 ## 构建发布与诊断
 
 在 frontend 运行 `npm run release -- RISK-2026-01`。产物在 `frontend/.release/RISK-2026-01/`。部署时仅上传其中的 `public/`，`diagnostics/` 在内部保留。用 `npm run diagnose -- RISK-2026-01 assets/<脚本名>.js <行> <列>` 定位本项目该次构建的脚本位置，行列从 1 开始。生产发布产物与诊断映射应出自同一次命令。
+
+诊断会先读取同一次发布 `public/<脚本名>` 的真实压缩脚本，按物理行与 UTF-16 列坐标校验输入列：`列号 > 该行实际长度`（或行号超出实际行数）时直接报错退出，不再调用 source map 的就近回退把越界列误报成源码位置；随后才用 `node:module` 的 `SourceMap` 查找候选，并核对映射与脚本的 sha256 与 `inventory.json` 一致。成功输出一行 JSON（`release/asset/source/line/column`），失败在 stderr 给出中文原因并以非零码退出。边界规则与回归测试见 `frontend/scripts/diagnose.mjs`、`frontend/scripts/diagnose.test.mjs`（`npm run test:cli`）。
+
+### 生产简报两班出件演练场景
+
+`frontend/briefing.html` 是内部「生产简报诊断与维修交接台」（也可经工作台导航进入，或访问 dev 下的 `/briefing` 路由），对应任务里的简报值班单、两条首报、新旧两班同名脚本出件、交接单唯一登记发布号、维修领单/原领取凭据、行检回件受理与退回、归属回填、重新领取、试办签结与整改审计。状态保存在浏览器 `localStorage` 的 `briefing-desk:v1`，页面内「重置演练数据」可回到初始场景；领域状态机在 `frontend/src/briefing/model.ts`，Vitest 覆盖在 `frontend/src/briefing/model.test.ts`（`npm test`）。
+
+两套真实夹具发布目录由 `npm run scenario:fixtures` 生成（源码在 `frontend/scripts/scenario-src/`，生成器 `frontend/scripts/build-scenario-fixtures.mjs`，坐标矩阵摘要写到 `frontend/scripts/scenario-fixtures.summary.json`）：
+
+- 旧班 `BRIEF-OLD-0910`：`public/assets/desk-brief.js` 单行 710 列；首报坐标 C1=142 命中 `brief-render.js:13:9` 故障，C2=734 越出行尾，`diagnose` 必须报错。
+- 新班 `BRIEF-NEW-0911`：同名脚本单行 1170 列；C1=142 命中 `brief-render-fixed.js:9:40`，C2=734 仍有效（`desk-brief.js:19:19`），新班自身故障在 C=893 → `desk-brief.js:26:3`，责任组为新班现场接线二组。
+
+`npm run release` 会把 `briefing.html` 及其入口产物（`assets/briefing-*.js/css`、懒加载 `BriefingConsole-*`）归类为 `internal` 保留在 `diagnostics/`，不进入上传的 `public/`；`public/` 中不含 source map、映射引用、私有源码位置或该演练的故障结果。公开的风控工作台（`/`）与现场简报页面（`/desk.html`，源码 `frontend/desk.html` + `frontend/desk.js` + `frontend/bulletin.js`）保持原有用法。
